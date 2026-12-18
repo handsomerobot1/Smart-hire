@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Resume Analyser{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h2>Resume Analyser</h2>
+  <p class="muted">Upload your resume to see which skills were detected, how complete it looks, and what to improve.
+    The file is analysed in memory and not saved. Nothing is sent to HR.</p>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% include "portal/_fields.html" %}
+    <button class="btn" type="submit">Analyse Resume</button>
+  </form>
+</div>
+
+{% if result %}
+<section class="card">
+  <div class="title-row">
+    <div>
+      <h3>Resume completeness</h3>
+      <p class="muted">How complete and clear the document is. It does not measure you as a person.</p>
+    </div>
+    <div class="score" style="--value: {{ result.completeness }}">{{ result.completeness }}</div>
+  </div>
+  <p class="muted">{{ result.word_count }} words{% if result.education %} · Highest education found: {{ result.education }}{% endif %}{% if result.experience_years %} · Experience stated: {{ result.experience_years|floatformat:"-1" }} year(s){% endif %}</p>
+  {% if result.predicted_fields %}
+    <strong>Closest career fields</strong>
+    {% for field, probability in result.predicted_fields %}
+      <div class="bar-row"><span>{{ field }}</span><div class="bar"><i style="width: {% widthratio probability 1 100 %}%"></i></div><span class="muted">{% widthratio probability 1 100 %}%</span></div>
+    {% endfor %}
+    <p class="muted">A statistical guess from the wording of your resume.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h3>Skills detected ({{ result.skills|length }})</h3>
+  {% if result.skills %}<div class="tags">{% for skill in result.skills %}<span class="tag">{{ skill }}</span>{% endfor %}</div>
+  {% else %}<p class="muted">No known skills were recognised. Add a Skills section.</p>{% endif %}
+</section>
+
+{% if result.job_match %}
+<section class="card">
+  <div class="title-row">
+    <h3>Match with {{ job.title }}</h3>
+    <div class="score" style="--value: {{ result.job_match.score }}">{{ result.job_match.score }}</div>
+  </div>
+  <p>{{ result.job_match.summary }}</p>
+  {% if result.job_match.matched %}<strong>Matched</strong><div class="tags">{% for skill in result.job_match.matched %}<span class="tag">{{ skill }}</span>{% endfor %}</div>{% endif %}
+  {% if result.job_match.missing %}<strong>Not found</strong><div class="tags">{% for skill in result.job_match.missing %}<span class="tag miss">{{ skill }}</span>{% endfor %}</div>{% endif %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h3>How to improve</h3>
+  {% if result.tips %}<ul class="list">{% for tip in result.tips %}<li>{{ tip }}</li>{% endfor %}</ul>
+  {% else %}<p>Nothing major to fix. Read it once more for spelling and keep it up to date.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

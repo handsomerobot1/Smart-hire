@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Find your next job</h1>
+  <p>Search open positions, apply with your resume and follow every step.</p>
+  <form method="get" class="inline">
+    <input type="text" name="q" value="{{ query }}" placeholder="Title, company or skill" aria-label="Search">
+    <input type="text" name="location" value="{{ location }}" placeholder="Location" aria-label="Location">
+    <select name="type" aria-label="Job type">
+      <option value="">All job types</option>
+      {% for value, label in job_types %}
+        <option value="{{ value }}" {% if value == job_type %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn accent" type="submit">Search</button>
+  </form>
+</section>
+
+{% if recommended %}
+  <h2>Recommended for you</h2>
+  <div class="grid">
+    {% for item in recommended %}{% include "portal/_job_card.html" with job=item.job match=item.match %}{% endfor %}
+  </div>
+{% endif %}
+
+<div class="title-row"><h2>Open Jobs</h2><span class="muted">{{ page.paginator.count }} found</span></div>
+<div class="grid">
+  {% for job in page %}
+    {% include "portal/_job_card.html" %}
+  {% empty %}
+    <div class="card">No jobs found. Try a different search.</div>
+  {% endfor %}
+</div>
+{% if page.paginator.num_pages > 1 %}
+  <div class="pager">
+    {% if page.has_previous %}<a href="?{{ filters }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?{{ filters }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+  </div>
+{% endif %}
+{% endblock %}

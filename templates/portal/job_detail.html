@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<div class="two">
+  <article class="card">
+    <h2>{{ job.title }}</h2>
+    <p class="muted">{{ job.company }} · {{ job.location }}</p>
+    <div class="tags">{% for skill in job.skill_list %}<span class="tag">{{ skill }}</span>{% endfor %}</div>
+    <h3>Description</h3>
+    {{ job.description|linebreaks }}
+    {% if job.requirements %}
+      <h3>Requirements</h3>
+      {{ job.requirements|linebreaks }}
+    {% endif %}
+  </article>
+  <aside class="card">
+    <p><strong>Type:</strong> {{ job.get_job_type_display }}</p>
+    {% if job.salary %}<p><strong>Salary:</strong> {{ job.salary }}</p>{% endif %}
+    <p><strong>Experience:</strong> {% if job.min_experience %}{{ job.min_experience }}+ years{% else %}Any{% endif %}</p>
+    {% if job.last_date %}<p><strong>Last date:</strong> {{ job.last_date }}</p>{% endif %}
+    {% if application %}
+      <p>You applied. <span class="badge {{ application.status }}">{{ application.get_status_display }}</span></p>
+    {% elif not job.is_open %}
+      <p><strong>This job is closed.</strong></p>
+    {% elif not user.is_authenticated %}
+      <a class="btn" href="{% url 'apply_job' job.pk %}">Login to Apply</a>
+    {% elif not user.is_hr %}
+      <a class="btn" href="{% url 'apply_job' job.pk %}">Apply Now</a>
+    {% endif %}
+    {% if user.is_authenticated and not user.is_hr %}
+      <form method="post" action="{% url 'toggle_save' job.pk %}" style="margin-top:10px">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <button class="btn ghost" type="submit">{% if saved %}Remove from Saved{% else %}Save Job{% endif %}</button>
+      </form>
+    {% endif %}
+    {% if user == job.posted_by %}
+      <div class="actions">
+        <a class="btn" href="{% url 'applicants' job.pk %}">Applicants</a>
+        <a class="btn ghost" href="{% url 'job_edit' job.pk %}">Edit</a>
+      </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

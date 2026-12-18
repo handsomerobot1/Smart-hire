@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div {% if show_smarthire %}class="auth"{% endif %}>
+  {% if show_smarthire %}{% include "portal/_smarthire.html" %}{% endif %}
+  <div class="card form-card {% if not show_smarthire %}narrow{% endif %}">
+    <h2>{{ title }}</h2>
+    {% if note %}<p class="muted">{{ note }}</p>{% endif %}
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% include "portal/_fields.html" %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button class="btn block" type="submit">{{ button }}</button>
+    </form>
+    {% if register_url_name %}
+      <p class="switch">No account? <a href="{% url register_url_name %}">Register here</a></p>
+    {% endif %}
+    {% if login_url_name %}
+      <p class="switch">Already have an account? <a href="{% url login_url_name %}">Log in</a></p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

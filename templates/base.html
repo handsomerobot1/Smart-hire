@@ -1,0 +1,75 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SmartHire{% endblock %} · SmartHire</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="{% url 'job_list' %}"><i class="mark">S</i>Smart<span>Hire</span></a>
+      <nav>
+        <a href="{% url 'job_list' %}">Jobs</a>
+        {% if user.is_authenticated %}
+          {% if user.is_hr %}
+            <a href="{% url 'hr_dashboard' %}">Dashboard</a>
+            <a href="{% url 'job_create' %}">Post Job</a>
+          {% else %}
+            <a href="{% url 'recommended_jobs' %}">For You</a>
+            <a href="{% url 'resume_analyser' %}">Resume Analyser</a>
+            <a href="{% url 'my_applications' %}">Applications</a>
+            <a href="{% url 'saved_jobs' %}">Saved</a>
+            <a href="{% url 'profile' %}">Profile</a>
+          {% endif %}
+          <a href="{% url 'notifications' %}">Alerts {% if unread_count %}<span class="count">{{ unread_count }}</span>{% endif %}</a>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}<button class="linklike" type="submit">Logout ({{ user.username }})</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}">User Login</a>
+          <a href="{% url 'hr_login' %}">HR Login</a>
+          <a class="btn" href="{% url 'register' %}">Sign Up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    {% for message in messages %}
+      <div class="message {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="wrap cols">
+      <div>
+        <span class="brand"><i class="mark">S</i>Smart<span>Hire</span></span>
+        <p>Resume screening and candidate recommendation that modernizes recruitment. Scores help you sort, and people make the decisions.</p>
+      </div>
+      <div>
+        <h4>Job Seekers</h4>
+        <a href="{% url 'job_list' %}">Browse Jobs</a>
+        {% if not user.is_authenticated %}
+          <a href="{% url 'register' %}">Create Account</a>
+        {% elif not user.is_hr %}
+          <a href="{% url 'recommended_jobs' %}">Recommended Jobs</a>
+        {% endif %}
+      </div>
+      <div>
+        <h4>Employers</h4>
+        {% if user.is_hr %}
+          <a href="{% url 'hr_dashboard' %}">Dashboard</a>
+          <a href="{% url 'job_create' %}">Post a Job</a>
+        {% else %}
+          <a href="{% url 'hr_register' %}">HR Sign Up</a>
+          <a href="{% url 'hr_login' %}">HR Login</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="wrap bottom">&copy; {% now "Y" %} SmartHire. Built with Python, Django and SQLite.</div>
+  </footer>
+</body>
+</html>

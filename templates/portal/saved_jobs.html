@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Saved Jobs{% endblock %}
+{% block content %}
+<h2>Saved Jobs</h2>
+{% for item in saved %}
+  <div class="card title-row">
+    <div>
+      <h3>{% if item.job.is_open %}<a href="{% url 'job_detail' item.job.pk %}">{{ item.job.title }}</a>{% else %}{{ item.job.title }} (closed){% endif %}</h3>
+      <div class="muted">{{ item.job.company }} · {{ item.job.location }}</div>
+    </div>
+    <form method="post" action="{% url 'toggle_save' item.job.pk %}">
+      {% csrf_token %}<button class="btn ghost" type="submit">Remove</button>
+    </form>
+  </div>
+{% empty %}
+  <div class="card">No saved jobs. <a href="{% url 'job_list' %}">Browse jobs</a></div>
+{% endfor %}
+{% endblock %}

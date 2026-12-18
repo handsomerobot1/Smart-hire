@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Delete Job{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h2>Delete "{{ job.title }}"?</h2>
+  <p>All applications for this job will also be deleted.</p>
+  <form method="post" class="inline">
+    {% csrf_token %}
+    <button class="btn danger" type="submit">Yes, Delete</button>
+    <a href="{% url 'hr_dashboard' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

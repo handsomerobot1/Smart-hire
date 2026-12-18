@@ -1,0 +1,16 @@
+<div class="card">
+  <div class="title-row">
+    <div>
+      <h3><a href="{% url 'job_detail' job.pk %}">{{ job.title }}</a></h3>
+      <div class="muted">{{ job.company }} · {{ job.location }}</div>
+    </div>
+    {% if match %}<div class="score" style="--value: {{ match.score }}" title="Match score">{{ match.score }}%</div>{% endif %}
+  </div>
+  <div class="tags">
+    <span class="badge">{{ job.get_job_type_display }}</span>
+    {% for skill in job.skill_list|slice:":5" %}<span class="tag">{{ skill }}</span>{% endfor %}
+  </div>
+  <p>{{ job.description|truncatewords:22 }}</p>
+  {% if match %}<p class="muted">{{ match.summary }}</p>{% endif %}
+  <div class="actions"><a class="btn ghost" href="{% url 'job_detail' job.pk %}">View Details</a></div>
+</div>

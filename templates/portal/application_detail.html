@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Application{% endblock %}
+{% block content %}
+<p><a href="{% url 'applicants' app.job.pk %}">&larr; All applicants for {{ app.job.title }}</a></p>
+<div class="two">
+  <div>
+    <section class="card">
+      <div class="title-row">
+        <div>
+          <h2>{{ app.applicant.get_full_name|default:app.applicant.username }}</h2>
+          <div class="muted">{{ app.applicant.email }}{% if profile.phone %} · {{ profile.phone }}{% endif %}</div>
+          {% if profile.headline %}<div>{{ profile.headline }}</div>{% endif %}
+        </div>
+        <span class="badge {{ app.status }}">{{ app.get_status_display }}</span>
+      </div>
+      <a class="btn ghost" href="{% url 'download_resume' app.pk %}">Download Resume</a>
+    </section>
+    <section class="card">
+      <div class="title-row">
+        <h3>Resume screening</h3>
+        {% if app.ai_score is not None %}<div class="score" style="--value: {{ app.ai_score }}">{{ app.ai_score }}</div>{% endif %}
+      </div>
+      {% if app.screened_at %}
+        <p>{{ app.ai_summary }}</p>
+        {% if app.matched_list %}<strong>Matched</strong><div class="tags">{% for skill in app.matched_list %}<span class="tag">{{ skill }}</span>{% endfor %}</div>{% endif %}
+        {% if app.missing_list %}<strong>Not found</strong><div class="tags">{% for skill in app.missing_list %}<span class="tag miss">{{ skill }}</span>{% endfor %}</div>{% endif %}
+        <p class="muted">Screened by {{ app.screened_by }}. Automated screening can be wrong; check the resume yourself.</p>
+      {% else %}
+        <p class="muted">Not screened yet.</p>
+      {% endif %}
+      <form method="post" action="{% url 'rescreen' app.pk %}">
+        {% csrf_token %}<button class="btn ghost" type="submit">Screen Again</button>
+      </form>
+    </section>
+    {% with a=app.analysis %}{% if a %}
+    <section class="card">
+      <h3>Resume details (NLP)</h3>
+      <p class="muted">Extracted from the resume text to help you read it faster. It is not used in the score above and can be wrong.</p>
+      {% if a.predicted_fields %}<p><strong>Likely field:</strong> {{ a.predicted_fields.0.0 }} <span class="muted">({{ a.predicted_fields.0.1|floatformat:2 }} confidence)</span></p>{% endif %}
+      {% if a.education %}<p><strong>Education found:</strong> {{ a.education }}</p>{% endif %}
+      {% if a.experience_years %}<p><strong>Experience stated:</strong> {{ a.experience_years|floatformat:"-1" }} year(s)</p>{% endif %}
+      {% if a.skills %}<strong>Skills detected</strong><div class="tags">{% for skill in a.skills %}<span class="tag">{{ skill }}</span>{% endfor %}</div>{% endif %}
+    </section>
+    {% endif %}{% endwith %}
+    {% if app.cover_letter %}<section class="card"><h3>Cover letter</h3>{{ app.cover_letter|linebreaks }}</section>{% endif %}
+  </div>
+  <div>
+    <section class="card">
+      <h3>Stage</h3>
+      <form method="post" action="{% url 'update_status' app.pk %}" class="inline">
+        {% csrf_token %}
+        <select name="status" aria-label="Stage">
+          {% for value, label in statuses %}<option value="{{ value }}" {% if value == app.status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button class="btn" type="submit">Update</button>
+      </form>
+      <ul class="list">
+        {% for item in app.history.all %}<li>{{ item.get_status_display }} <span class="muted">{{ item.changed_at|date:"d M Y, g:i A" }}</span></li>{% endfor %}
+      </ul>
+    </section>
+    <section class="card">
+      <h3>Interview</h3>
+      <form method="post" action="{% url 'schedule_interview' app.pk %}">
+        {% csrf_token %}
+        {% include "portal/_fields.html" with form=interview_form %}
+        <button class="btn" type="submit">Schedule and Notify</button>
+      </form>
+    </section>
+    <section class="card">
+      <form method="post" action="{% url 'save_notes' app.pk %}">
+        {% csrf_token %}
+        {% include "portal/_fields.html" with form=notes_form %}
+        <button class="btn ghost" type="submit">Save Notes</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

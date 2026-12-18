@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<section class="profile-head card">
+  <div class="avatar" aria-hidden="true">{{ user.first_name|default:user.username|slice:":1"|upper }}</div>
+  <div class="who">
+    <h2>{{ user.get_full_name|default:user.username }}</h2>
+    <div class="muted">{{ profile.headline|default:"Add a headline so HR knows what you do" }}</div>
+    <div class="muted">{{ user.email }}{% if profile.location %} · {{ profile.location }}{% endif %}</div>
+    {% if profile.skill_list %}
+      <div class="tags">{% for skill in profile.skill_list|slice:":8" %}<span class="tag">{{ skill }}</span>{% endfor %}</div>
+    {% endif %}
+  </div>
+  <div class="strength">
+    <div class="score" style="--value: {{ progress.percent }}" title="Profile strength">{{ progress.percent }}%</div>
+    <span class="muted">Profile strength</span>
+  </div>
+</section>
+
+<div class="two">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <section class="card">
+      <h3>About you</h3>
+      {% include "portal/_field.html" with field=form.headline %}
+      {% include "portal/_field.html" with field=form.summary %}
+    </section>
+    <section class="card">
+      <h3>Skills and experience</h3>
+      {% include "portal/_field.html" with field=form.skills %}
+      {% include "portal/_field.html" with field=form.experience_years %}
+    </section>
+    <section class="card">
+      <h3>Contact</h3>
+      <div class="row2">
+        {% include "portal/_field.html" with field=form.location %}
+        {% include "portal/_field.html" with field=form.phone %}
+      </div>
+    </section>
+    <section class="card">
+      <h3>Resume</h3>
+      {% if profile.resume %}
+        <p class="muted">A resume is on file. Choose a new file only to replace it.{% if not profile.resume_text %} No text could be read from it.{% endif %}</p>
+      {% endif %}
+      {% include "portal/_field.html" with field=form.resume %}
+    </section>
+    <section class="card">
+      <h3>Visibility</h3>
+      {% include "portal/_field.html" with field=form.is_discoverable %}
+    </section>
+    <button class="btn" type="submit">Save Profile</button>
+  </form>
+
+  <aside>
+    <section class="card">
+      <h3>Make it stronger</h3>
+      {% if progress.todo %}
+        <ul class="checklist">
+          {% for item in progress.todo %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+      {% else %}
+        <p>Your profile is complete. HR can now match you more accurately.</p>
+      {% endif %}
+    </section>
+    <section class="card">
+      <h3>How SmartHire uses it</h3>
+      <p class="muted">Your skills, experience and resume are compared with each job's requirements to
+        rank <a href="{% url 'recommended_jobs' %}">jobs for you</a>. Turn on <strong>Let HR find my profile</strong>
+        and HR can also recommend you for roles and invite you to apply.</p>
+      <a class="btn ghost" href="{% url 'resume_analyser' %}">Check my resume</a>
+    </section>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Applicants{% endblock %}
+{% block content %}
+<div class="title-row">
+  <div><h2>Applicants for {{ job.title }}</h2><span class="muted">Ranked by screening score. Review before deciding.</span></div>
+  <div class="actions">
+    <a class="btn ghost" href="{% url 'export_applicants' job.pk %}?{{ query_string }}">Export CSV</a>
+    <a class="btn accent" href="{% url 'recommended_candidates' job.pk %}">Recommended Candidates</a>
+    {% if unscreened %}
+      <form method="post" action="{% url 'screen_all' job.pk %}">
+        {% csrf_token %}<button class="btn" type="submit">Screen {{ unscreened }} unscreened</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+<form method="get" class="card inline">
+  <input type="text" name="q" value="{{ filters.q }}" placeholder="Name or skill" aria-label="Name or skill">
+  <select name="status" aria-label="Stage">
+    <option value="">All stages</option>
+    {% for value, label in statuses %}<option value="{{ value }}" {% if value == filters.status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <input type="number" name="min_score" min="0" max="100" value="{{ filters.min_score }}" placeholder="Minimum score" aria-label="Minimum score">
+  <select name="sort" aria-label="Sort">
+    <option value="score">Best score first</option>
+    <option value="newest" {% if filters.sort == "newest" %}selected{% endif %}>Newest first</option>
+  </select>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<form method="post" action="{% url 'bulk_status' job.pk %}">
+  {% csrf_token %}
+  {% for app in applications %}
+    <div class="card title-row">
+      <div class="inline">
+        <input type="checkbox" name="ids" value="{{ app.pk }}" aria-label="Select {{ app.applicant.username }}">
+        {% if app.ai_score is not None %}
+          <div class="score" style="--value: {{ app.ai_score }}">{{ app.ai_score }}</div>
+        {% else %}
+          <div class="score none">N/A</div>
+        {% endif %}
+        <div>
+          <h3><a href="{% url 'application_detail' app.pk %}">{{ app.applicant.get_full_name|default:app.applicant.username }}</a></h3>
+          <div class="muted">{{ app.applicant.email }} · {{ app.applied_at|date:"d M Y" }}</div>
+          <div class="tags">{% for skill in app.matched_list|slice:":6" %}<span class="tag">{{ skill }}</span>{% endfor %}</div>
+        </div>
+      </div>
+      <span class="badge {{ app.status }}">{{ app.get_status_display }}</span>
+    </div>
+  {% empty %}
+    <div class="card">No applications found.</div>
+  {% endfor %}
+  {% if applications %}
+    <div class="card inline">
+      <strong>Move selected to</strong>
+      <select name="status" aria-label="New stage">
+        {% for value, label in statuses %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+      </select>
+      <button class="btn" type="submit">Update</button>
+    </div>
+  {% endif %}
+</form>
+{% endblock %}

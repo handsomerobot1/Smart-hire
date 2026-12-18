@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}HR Dashboard{% endblock %}
+{% block content %}
+{% include "portal/_smarthire.html" %}
+<div class="title-row">
+  <h2>HR Dashboard</h2>
+  <a class="btn" href="{% url 'job_create' %}">+ Post New Job</a>
+</div>
+<div class="stats">
+  <div class="stat"><strong>{{ jobs|length }}</strong>Jobs posted</div>
+  <div class="stat"><strong>{{ open_count }}</strong>Open jobs</div>
+  <div class="stat"><strong>{{ total }}</strong>Applications</div>
+  <div class="stat"><strong>{{ hired }}</strong>Hired</div>
+  <div class="stat"><strong>{% if avg_score is not None %}{{ avg_score }}{% else %}-{% endif %}</strong>Average match score</div>
+</div>
+<div class="two">
+  <section class="card">
+    <h3>Hiring pipeline</h3>
+    {% for stage in pipeline %}
+      <div class="bar-row">
+        <span>{{ stage.label }}</span>
+        <div class="bar"><i style="width: {{ stage.percent }}%"></i></div>
+        <strong>{{ stage.count }}</strong>
+      </div>
+    {% endfor %}
+  </section>
+  <section class="card">
+    <h3>Upcoming interviews</h3>
+    <ul class="list">
+      {% for app in interviews %}
+        <li><a href="{% url 'application_detail' app.pk %}">{{ app.applicant.username }}</a> · {{ app.job.title }}
+          <div class="muted">{{ app.interview_at|date:"d M, g:i A T" }}</div></li>
+      {% empty %}
+        <li class="muted">None scheduled.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+<section class="card">
+  <h3>Recent applications</h3>
+  <ul class="list">
+    {% for app in recent %}
+      <li><a href="{% url 'application_detail' app.pk %}">{{ app.applicant.username }}</a> applied for {{ app.job.title }}
+        <span class="badge {{ app.status }}">{{ app.get_status_display }}</span>
+        {% if app.ai_score is not None %}<span class="tag">Score {{ app.ai_score }}</span>{% endif %}</li>
+    {% empty %}
+      <li class="muted">No applications yet.</li>
+    {% endfor %}
+  </ul>
+</section>
+<h3>Your jobs</h3>
+{% for job in jobs %}
+  <div class="card">
+    <div class="title-row">
+      <div>
+        <h3><a href="{% url 'job_detail' job.pk %}">{{ job.title }}</a></h3>
+        <div class="muted">{{ job.location }} · {{ job.total }} application(s)</div>
+      </div>
+      <span class="badge {% if job.is_open %}hired{% endif %}">{% if job.is_open %}Open{% else %}Closed{% endif %}</span>
+    </div>
+    <div class="actions">
+      <a class="btn" href="{% url 'applicants' job.pk %}">Applicants</a>
+      <a class="btn accent" href="{% url 'recommended_candidates' job.pk %}">Recommended Candidates</a>
+      <a class="btn ghost" href="{% url 'job_edit' job.pk %}">Edit</a>
+      <a class="btn danger" href="{% url 'job_delete' job.pk %}">Delete</a>
+    </div>
+  </div>
+{% empty %}
+  <div class="card">You have not posted any job yet.</div>
+{% endfor %}
+{% endblock %}

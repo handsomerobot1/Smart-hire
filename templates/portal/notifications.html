@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Alerts{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h2>Alerts</h2>
+  <ul class="list">
+    {% for item in items %}
+      <li {% if not item.is_read %}class="unread"{% endif %}>
+        {% if item.link %}<a href="{{ item.link }}">{{ item.message }}</a>{% else %}{{ item.message }}{% endif %}
+        <div class="muted">{{ item.created_at|date:"d M Y, g:i A" }}</div>
+      </li>
+    {% empty %}
+      <li>No alerts yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}
